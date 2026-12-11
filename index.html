@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agreement Maker & Analyser</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2230;--mute:#667085;--line:#e3e6ec;--brand:#b0123f;--brand2:#7d002c;--ok:#12805c;--warn:#b7791f;--bad:#c0262d}
+@media(prefers-color-scheme:dark){:root{--bg:#12141a;--card:#1b1e27;--ink:#eceff5;--mute:#9aa3b5;--line:#2b303d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:18px 16px}
+header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.9;font-size:13px}
+.wrap{max-width:1100px;margin:0 auto;padding:12px 16px 60px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tabs button{flex:1;min-width:130px;padding:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h2{margin:0 0 10px;font-size:16px}
+fieldset{border:0;padding:0;margin:0 0 12px}
+legend{font-weight:700;color:var(--brand);font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:12px;color:var(--mute);margin:6px 0 2px}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:90px}
+.chk{display:flex;gap:8px;align-items:center;margin:4px 0;font-size:14px;color:var(--ink)}
+.chk input{width:auto}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{padding:9px 14px;border:0;border-radius:8px;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+#doc{background:#fff;color:#111;padding:26px;border-radius:8px;font:14px/1.65 Georgia,'Times New Roman',serif;white-space:pre-wrap;min-height:300px;border:1px solid var(--line)}
+.note{font-size:12px;color:var(--mute);margin-top:8px}
+.score{font-size:40px;font-weight:800}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;color:#fff}
+.ok{background:var(--ok)}.warn{background:var(--warn)}.bad{background:var(--bad)}
+.item{border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;background:var(--bg);border-radius:6px}
+.item.ok{border-color:var(--ok);color:var(--ink)}.item.warn{border-color:var(--warn);color:var(--ink)}.item.bad{border-color:var(--bad);color:var(--ink)}
+.item b{display:block}.item span{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13px}td{padding:4px 6px;border-bottom:1px solid var(--line)}td:first-child{color:var(--mute);width:42%}
+.disc{background:#fff7e6;color:#5c4200;border:1px solid #f0d48a;border-radius:8px;padding:8px 10px;font-size:12px;margin:10px 0}
+.hide{display:none}
+@media print{body{background:#fff}header,.tabs,.form,.btns,.note,.disc,.noprint{display:none!important}.wrap{padding:0;max-width:none}.grid{display:block}.card{border:0;padding:0}#doc{border:0;padding:0}}
+</style>
+</head>
+<body>
+<header><h1>Agreement Maker & Analyser</h1><p>Draft a rent or sale agreement in minutes, or check one you already have for missing clauses and risky terms. Works offline, nothing leaves your device.</p></header>
+<div class="wrap">
+<div class="disc"><b>Please note:</b> this is a drafting and checking aid, not legal advice. Stamp duty, registration rules and clause validity differ by state. Have a lawyer or sub-registrar review before signing.</div>
+<div class="tabs" id="tabs">
+<button data-t="rent" class="on">Rent Agreement</button>
+<button data-t="sale">Sale Agreement</button>
+<button data-t="analyse">Analyse an Agreement</button>
+</div>
+
+<!-- RENT -->
+<section id="rent" class="grid">
+<div class="card form"><h2>Rent / Leave & Licence details</h2>
+<fieldset><legend>Basics</legend><div class="row">
+<div><label>City</label><input id="r_city" value="Bengaluru"></div>
+<div><label>State</label><input id="r_state" value="Karnataka"></div>
+<div><label>Agreement date</label><input type="date" id="r_date"></div>
+<div><label>Property use</label><select id="r_use"><option>residential</option><option>commercial</option></select></div></div></fieldset>
+<fieldset><legend>Owner (Landlord)</legend><div class="row">
+<div><label>Name</label><input id="r_ll" placeholder="Full name"></div>
+<div><label>S/o, D/o, W/o</label><input id="r_llf"></div></div>
+<label>Address</label><input id="r_lladdr"><label>PAN (optional)</label><input id="r_llpan"></fieldset>
+<fieldset><legend>Tenant</legend><div class="row">
+<div><label>Name</label><input id="r_tn" placeholder="Full name"></div>
+<div><label>S/o, D/o, W/o</label><input id="r_tnf"></div></div>
+<label>Permanent address</label><input id="r_tnaddr"><label>Aadhaar last 4 digits (optional)</label><input id="r_tnid" maxlength="4"></fieldset>
+<fieldset><legend>Property</legend>
+<label>Full address</label><input id="r_prop"><div class="row">
+<div><label>Type</label><input id="r_ptype" value="2 BHK apartment"></div>
+<div><label>Area (sq ft)</label><input id="r_area"></div></div>
+<label>Furnishing / fixtures</label><input id="r_furn" value="semi-furnished with fans, lights and modular kitchen"></fieldset>
+<fieldset><legend>Money and term</legend><div class="row">
+<div><label>Monthly rent (₹)</label><input type="number" id="r_rent"></div>
+<div><label>Security deposit (₹)</label><input type="number" id="r_dep"></div>
+<div><label>Maintenance (₹/month, 0 if included)</label><input type="number" id="r_maint" value="0"></div>
+<div><label>Rent due by day of month</label><input type="number" id="r_due" value="5"></div>
+<div><label>Start date</label><input type="date" id="r_start"></div>
+<div><label>Term (months)</label><input type="number" id="r_term" value="11"></div>
+<div><label>Lock-in (months)</label><input type="number" id="r_lock" value="6"></div>
+<div><label>Notice period (months)</label><input type="number" id="r_notice" value="1"></div>
+<div><label>Yearly rent increase (%)</label><input type="number" id="r_esc" value="5"></div>
+<div><label>Late fee per day (₹, 0 for none)</label><input type="number" id="r_late" value="0"></div></div></fieldset>
+<fieldset><legend>Optional clauses</legend>
+<div class="chk"><input type="checkbox" id="r_c_police" checked><span>Police verification of tenant</span></div>
+<div class="chk"><input type="checkbox" id="r_c_sub" checked><span>No subletting</span></div>
+<div class="chk"><input type="checkbox" id="r_c_pets"><span>No pets</span></div>
+<div class="chk"><input type="checkbox" id="r_c_paint" checked><span>Painting charge on vacating</span></div>
+<div class="chk"><input type="checkbox" id="r_c_inspect" checked><span>Owner inspection with prior notice</span></div>
+<div class="chk"><input type="checkbox" id="r_c_arb" checked><span>Arbitration before court</span></div></fieldset>
+<fieldset><legend>Witnesses</legend><div class="row"><div><label>Witness 1</label><input id="r_w1"></div><div><label>Witness 2</label><input id="r_w2"></div></div></fieldset>
+<div class="btns"><button class="btn" onclick="gen('rent')">Create agreement</button><button class="btn alt" onclick="sample('rent')">Fill sample</button></div>
+</div>
+<div class="card"><h2>Preview</h2><div id="doc_rent"></div>
+<div class="btns noprint"><button class="btn" onclick="doPrint('rent')">Print / Save PDF</button><button class="btn alt" onclick="copyDoc('rent')">Copy text</button><button class="btn alt" onclick="toAnalyse('rent')">Check this draft</button></div>
+<div class="note">Agreements over 11 months need registration. Print on stamp paper of the value your state requires.</div></div>
+</section>
+
+<!-- SALE -->
+<section id="sale" class="grid hide">
+<div class="card form"><h2>Agreement to Sell details</h2>
+<fieldset><legend>Basics</legend><div class="row">
+<div><label>City</label><input id="s_city" value="Bengaluru"></div>
+<div><label>State</label><input id="s_state" value="Karnataka"></div>
+<div><label>Agreement date</label><input type="date" id="s_date"></div>
+<div><label>Property type</label><select id="s_ptype"><option>flat</option><option>independent house</option><option>plot</option><option>villa</option></select></div></div></fieldset>
+<fieldset><legend>Seller</legend><div class="row">
+<div><label>Name</label><input id="s_sn"></div><div><label>S/o, D/o, W/o</label><input id="s_snf"></div></div>
+<label>Address</label><input id="s_saddr"><label>PAN</label><input id="s_span"></fieldset>
+<fieldset><legend>Buyer</legend><div class="row">
+<div><label>Name</label><input id="s_bn"></div><div><label>S/o, D/o, W/o</label><input id="s_bnf"></div></div>
+<label>Address</label><input id="s_baddr"><label>PAN</label><input id="s_bpan"></fieldset>
+<fieldset><legend>Property</legend>
+<label>Full address and description</label><input id="s_prop">
+<div class="row"><div><label>Survey / khata / flat no.</label><input id="s_survey"></div><div><label>Area (sq ft)</label><input id="s_area"></div></div>
+<label>Boundaries (North, South, East, West)</label><input id="s_bound" placeholder="N: ..., S: ..., E: ..., W: ..."></fieldset>
+<fieldset><legend>Price and timeline</legend><div class="row">
+<div><label>Total price (₹)</label><input type="number" id="s_price"></div>
+<div><label>Advance paid now (₹)</label><input type="number" id="s_adv"></div>
+<div><label>Registration by (date)</label><input type="date" id="s_reg"></div>
+<div><label>Possession on</label><select id="s_poss"><option>registration</option><option>full payment</option></select></div>
+<div><label>Stamp duty & registration paid by</label><select id="s_stamp"><option>Buyer</option><option>Seller</option><option>both equally</option></select></div>
+<div><label>Delay penalty (% of price)</label><input type="number" id="s_pen" value="2"></div></div>
+<div class="chk"><input type="checkbox" id="s_loan"><span>Buyer is taking a home loan</span></div>
+<div class="chk"><input type="checkbox" id="s_mort"><span>Property is currently mortgaged (seller clears before registration)</span></div></fieldset>
+<fieldset><legend>Witnesses</legend><div class="row"><div><label>Witness 1</label><input id="s_w1"></div><div><label>Witness 2</label><input id="s_w2"></div></div></fieldset>
+<div class="btns"><button class="btn" onclick="gen('sale')">Create agreement</button><button class="btn alt" onclick="sample('sale')">Fill sample</button></div>
+</div>
+<div class="card"><h2>Preview</h2><div id="doc_sale"></div>
+<div class="btns noprint"><button class="btn" onclick="doPrint('sale')">Print / Save PDF</button><button class="btn alt" onclick="copyDoc('sale')">Copy text</button><button class="btn alt" onclick="toAnalyse('sale')">Check this draft</button></div>
+<div class="note">An agreement to sell is not the sale deed. Ownership passes only on a registered sale deed.</div></div>
+</section>
+
+<!-- ANALYSE -->
+<section id="analyse" class="grid hide">
+<div class="card"><h2>Paste your agreement</h2>
+<label>Agreement type</label><select id="a_type"><option value="auto">Detect automatically</option><option value="rent">Rent / Leave & Licence</option><option value="sale">Sale / Agreement to Sell</option></select>
+<label>You are the</label><select id="a_side"><option value="neutral">Neutral</option><option value="owner">Owner / Seller</option><option value="other">Tenant / Buyer</option></select>
+<label>Agreement text</label><textarea id="a_text" style="min-height:320px" placeholder="Paste the full agreement text here, or load a .txt file"></textarea>
+<div class="btns"><button class="btn" onclick="analyse()">Analyse</button><label class="btn alt" style="margin:0;cursor:pointer">Load .txt<input type="file" accept=".txt" id="a_file" class="hide"></label><button class="btn alt" onclick="document.getElementById('a_text').value=''">Clear</button></div>
+<div class="note">Reads text only. For a scanned PDF or photo, type or paste the text. Runs on your device.</div></div>
+<div class="card"><h2>Report</h2><div id="a_out"><p class="note">Run an analysis to see the report.</p></div></div>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const v=id=>($(id)?$(id).value:'').trim();
+const chk=id=>$(id)&&$(id).checked;
+const blank=(x,p)=>x||('_'.repeat(p||14));
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+function words(n){n=Math.floor(Number(n)||0);if(!n)return 'Zero';
+const a=['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen'],b=['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+const two=x=>x<20?a[x]:b[Math.floor(x/10)]+(x%10?' '+a[x%10]:'');
+const three=x=>(x>=100?a[Math.floor(x/100)]+' Hundred'+(x%100?' ':''):'')+(x%100?two(x%100):'');
+let out=[];const cr=Math.floor(n/1e7);n%=1e7;const lk=Math.floor(n/1e5);n%=1e5;const th=Math.floor(n/1e3);n%=1e3;
+if(cr)out.push(three(cr)+' Crore');if(lk)out.push(two(lk)+' Lakh');if(th)out.push(two(th)+' Thousand');if(n)out.push(three(n));return out.join(' ');}
+const money=n=>n?inr(n)+' (Rupees '+words(n)+' only)':'₹ ____________';
+function fdate(d){if(!d)return '____ / ____ / ______';const x=new Date(d+'T00:00:00');return x.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}
+function addMonths(d,m){if(!d)return '';const x=new Date(d+'T00:00:00');x.setMonth(x.getMonth()+Number(m||0));x.setDate(x.getDate()-1);return x.toISOString().slice(0,10);}
+
+function rentDoc(){
+const term=Number(v('r_term'))||11,end=addMonths(v('r_start'),term),res=v('r_use')==='residential';
+const maint=Number(v('r_maint'))||0,esc=Number(v('r_esc'))||0,late=Number(v('r_late'))||0,lock=Number(v('r_lock'))||0,notice=Number(v('r_notice'))||1;
+let n=0;const c=t=>(++n)+'. '+t;
+let L=[];
+L.push('RENT AGREEMENT');
+L.push('This Rent Agreement is made at '+blank(v('r_city'),10)+', '+blank(v('r_state'),10)+' on '+fdate(v('r_date'))+' between:');
+L.push('1. '+blank(v('r_ll'),20)+', '+(v('r_llf')?'S/o, D/o, W/o '+v('r_llf')+', ':'')+'residing at '+blank(v('r_lladdr'),30)+(v('r_llpan')?', PAN '+v('r_llpan'):'')+', hereinafter called the "OWNER" (which includes legal heirs and assigns), of the FIRST PART;');
+L.push('AND');
+L.push('2. '+blank(v('r_tn'),20)+', '+(v('r_tnf')?'S/o, D/o, W/o '+v('r_tnf')+', ':'')+'permanent address '+blank(v('r_tnaddr'),30)+(v('r_tnid')?', Aadhaar ending '+v('r_tnid'):'')+', hereinafter called the "TENANT" (which includes legal heirs and assigns), of the SECOND PART.');
+L.push('WHEREAS the Owner is the lawful owner of the '+blank(v('r_ptype'),10)+' of about '+blank(v('r_area'),6)+' sq ft at '+blank(v('r_prop'),30)+', '+v('r_furn')+' ("the Property"), and the Tenant has asked to take it on rent for '+v('r_use')+' use, the parties agree as follows:');
+L.push(c('TERM. The tenancy is for '+term+' months from '+fdate(v('r_start'))+' to '+fdate(end)+', and may be renewed by mutual written consent.'));
+L.push(c('RENT. The Tenant shall pay monthly rent of '+money(v('r_rent'))+(maint?' plus maintenance of '+money(maint):' (maintenance included)')+', in advance, on or before the '+blank(v('r_due'),2)+' day of each month, by bank transfer or UPI to the Owner.'+(late?' A late fee of '+inr(late)+' per day applies after the due date.':'')));
+if(esc)L.push(c('INCREASE. The rent increases by '+esc+'% on each completion of 12 months if the tenancy is renewed or continues.'));
+L.push(c('SECURITY DEPOSIT. The Tenant has paid an interest-free refundable security deposit of '+money(v('r_dep'))+'. The Owner shall refund it within 30 days of the Tenant vacating and handing over the Property, after deducting only proven unpaid rent, utility dues and damage beyond normal wear and tear. The deposit shall not be adjusted against rent by the Tenant.'));
+L.push(c('LOCK-IN. '+(lock?'Neither party may terminate the tenancy during the first '+lock+' months. If the Tenant leaves earlier, rent for the unexpired lock-in period is payable. If the Owner ends it earlier without default by the Tenant, the Owner shall pay the Tenant the same amount.':'There is no lock-in period.')));
+L.push(c('NOTICE. After the lock-in, either party may end the tenancy by giving '+notice+' month(s) written notice, or rent in lieu of notice.'));
+L.push(c('USE. The Property shall be used only for '+v('r_use')+' purposes and not for any illegal, immoral or hazardous activity.'));
+L.push(c('UTILITIES. The Tenant shall pay electricity, water, gas, internet and similar charges as per actual meter or bills during the tenancy and clear all dues before vacating.'));
+L.push(c('MAINTENANCE AND REPAIRS. The Tenant shall keep the Property in good condition and bear minor day-to-day repairs. The Owner shall bear structural repairs and repairs not caused by the Tenant. The Tenant shall not make structural changes without written consent.'));
+if(chk('r_c_sub'))L.push(c('NO SUBLETTING. The Tenant shall not sublet, assign or part with possession of the Property or any part of it.'));
+if(chk('r_c_pets'))L.push(c('PETS. The Tenant shall not keep pets in the Property.'));
+if(chk('r_c_inspect'))L.push(c('INSPECTION. The Owner may inspect the Property at reasonable times after giving at least 24 hours notice.'));
+if(chk('r_c_police'))L.push(c('VERIFICATION. The Tenant shall provide identity proof and cooperate with police verification as required by local law.'));
+if(chk('r_c_paint'))L.push(c('PAINTING. On vacating, a painting charge of one month\'s rent may be deducted from the deposit only if walls are damaged beyond normal wear.'));
+L.push(c('HANDOVER. The Tenant shall hand back vacant, peaceful possession in the same condition as received, except normal wear and tear, along with all fixtures and keys.'));
+L.push(c('DEFAULT. If rent is unpaid for more than 2 months or the Tenant breaches a material term and does not cure it within 15 days of written notice, the Owner may terminate the tenancy.'));
+L.push(c('TAXES. Property tax and society charges payable on ownership are borne by the Owner. Stamp duty and registration of this agreement are borne '+'equally by both parties.'));
+if(chk('r_c_arb'))L.push(c('DISPUTES. Disputes shall first be referred to arbitration by a sole arbitrator agreed by both parties under the Arbitration and Conciliation Act, 1996, seat at '+blank(v('r_city'),10)+'. Courts at '+blank(v('r_city'),10)+' have jurisdiction.'));
+else L.push(c('JURISDICTION. Courts at '+blank(v('r_city'),10)+' have jurisdiction.'));
+L.push(c('GENERAL. This agreement is the entire understanding of the parties. Changes must be in writing and signed by both. It is made in two originals, one for each party.'));
+L.push('IN WITNESS WHEREOF the parties have signed this agreement on the date first written above.');
+L.push('OWNER: ______________________    TENANT: ______________________\n'+blank(v('r_ll'),20)+'                       '+blank(v('r_tn'),20));
+L.push('WITNESSES:\n1. '+blank(v('r_w1'),24)+'  Signature: ____________\n2. '+blank(v('r_w2'),24)+'  Signature: ____________');
+return L.join('\n\n');}
+
+function saleDoc(){
+const price=Number(v('s_price'))||0,adv=Number(v('s_adv'))||0,bal=Math.max(price-adv,0),pen=Number(v('s_pen'))||0;
+let n=0;const c=t=>(++n)+'. '+t;let L=[];
+L.push('AGREEMENT TO SELL');
+L.push('This Agreement to Sell is made at '+blank(v('s_city'),10)+', '+blank(v('s_state'),10)+' on '+fdate(v('s_date'))+' between:');
+L.push('1. '+blank(v('s_sn'),20)+', '+(v('s_snf')?'S/o, D/o, W/o '+v('s_snf')+', ':'')+'residing at '+blank(v('s_saddr'),30)+(v('s_span')?', PAN '+v('s_span'):'')+', hereinafter called the "SELLER", of the FIRST PART;');
+L.push('AND');
+L.push('2. '+blank(v('s_bn'),20)+', '+(v('s_bnf')?'S/o, D/o, W/o '+v('s_bnf')+', ':'')+'residing at '+blank(v('s_baddr'),30)+(v('s_bpan')?', PAN '+v('s_bpan'):'')+', hereinafter called the "BUYER", of the SECOND PART.');
+L.push('WHEREAS the Seller is the absolute owner of the '+v('s_ptype')+' described as '+blank(v('s_prop'),30)+', Survey/Khata/Flat No. '+blank(v('s_survey'),10)+', measuring about '+blank(v('s_area'),6)+' sq ft'+(v('s_bound')?', bounded by '+v('s_bound'):'')+' ("the Property"), and has agreed to sell it to the Buyer, the parties agree as follows:');
+L.push(c('PRICE. The total sale price is '+money(price)+'.'));
+L.push(c('ADVANCE. The Buyer has paid '+money(adv)+' as advance on signing, by bank transfer, receipt of which the Seller acknowledges. The balance '+money(bal)+' shall be paid on or before registration of the sale deed.'));
+L.push(c('TITLE. The Seller declares the Property is free from all encumbrances, mortgages, litigation, attachments, tenancies and acquisition, and that the Seller has clear and marketable title with the right to sell. '+(chk('s_mort')?'The Property is presently mortgaged; the Seller shall clear the loan and obtain the original documents and a no-dues certificate before registration.':'The Seller shall give all title documents for the Buyer\'s legal verification.')));
+L.push(c('DOCUMENTS. The Seller shall hand over the original title deeds, mother deed, latest tax receipts, encumbrance certificate, khata/mutation records and no-dues for utilities and society on or before registration.'));
+L.push(c('REGISTRATION. The sale deed shall be executed and registered on or before '+fdate(v('s_reg'))+' at the sub-registrar office with jurisdiction. Stamp duty and registration charges shall be paid by '+v('s_stamp')+'.'));
+L.push(c('POSSESSION. Vacant and peaceful possession shall be given on '+v('s_poss')+', with all dues up to that date cleared by the Seller.'));
+if(chk('s_loan'))L.push(c('HOME LOAN. The Buyer is taking a loan from a bank/financial institution. The Seller shall cooperate with the lender\'s legal and technical checks and release of documents. If the loan is refused despite the Buyer\'s due effort, the advance shall be refunded in full within 15 days.'));
+L.push(c('DEFAULT BY SELLER. If the Seller fails to complete the sale or the title proves defective, the Seller shall refund the advance with '+pen+'% of the sale price as compensation, or the Buyer may seek specific performance.'));
+L.push(c('DEFAULT BY BUYER. If the Buyer fails to pay the balance by the due date without reason, the Seller may cancel the agreement after 15 days written notice and retain up to '+pen+'% of the sale price from the advance, refunding the remainder.'));
+L.push(c('TIME. Time is of the essence. The date may be extended only by written agreement of both parties.'));
+L.push(c('TAXES. Tax deducted at source under law on the Seller\'s sale proceeds shall be deducted and deposited by the Buyer, who shall give the Seller proof. Capital gains tax is the Seller\'s responsibility. Property tax and charges till possession are the Seller\'s.'));
+L.push(c('FURTHER ACTS. Both parties shall sign all documents needed to complete the transfer.'));
+L.push(c('DISPUTES. Courts at '+blank(v('s_city'),10)+' have jurisdiction. Disputes may be referred to arbitration under the Arbitration and Conciliation Act, 1996.'));
+L.push(c('GENERAL. This agreement is the entire understanding of the parties. Changes must be in writing and signed by both. It is made in two originals.'));
+L.push('IN WITNESS WHEREOF the parties have signed this agreement on the date first written above.');
+L.push('SELLER: ______________________    BUYER: ______________________\n'+blank(v('s_sn'),20)+'                       '+blank(v('s_bn'),20));
+L.push('WITNESSES:\n1. '+blank(v('s_w1'),24)+'  Signature: ____________\n2. '+blank(v('s_w2'),24)+'  Signature: ____________');
+return L.join('\n\n');}
+
+function gen(t){const d=document.createElement('div');d.id='doc';d.textContent=t==='rent'?rentDoc():saleDoc();const h=$('doc_'+t);h.innerHTML='';h.appendChild(d);}
+function today(){return new Date().toISOString().slice(0,10);}
+function sample(t){const s=(id,val)=>$(id).value=val;
+if(t==='rent'){s('r_date',today());s('r_ll','Ramesh Kumar');s('r_llf','Late Suresh Kumar');s('r_lladdr','12, 3rd Cross, Indiranagar, Bengaluru 560038');
+s('r_tn','Anita Sharma');s('r_tnf','Vijay Sharma');s('r_tnaddr','45, Gandhi Road, Pune 411001');s('r_prop','Flat 302, Sunrise Residency, HSR Layout, Bengaluru 560102');s('r_area','1150');
+s('r_rent','28000');s('r_dep','140000');s('r_start',today());s('r_w1','Mohan Rao');s('r_w2','Priya Nair');}
+else{s('s_date',today());s('s_sn','Ramesh Kumar');s('s_snf','Late Suresh Kumar');s('s_saddr','12, 3rd Cross, Indiranagar, Bengaluru 560038');s('s_span','ABCDE1234F');
+s('s_bn','Anita Sharma');s('s_bnf','Vijay Sharma');s('s_baddr','45, Gandhi Road, Pune 411001');s('s_bpan','PQRSX5678L');
+s('s_prop','Flat 302, Sunrise Residency, HSR Layout, Bengaluru 560102');s('s_survey','Khata 1234/56');s('s_area','1150');s('s_bound','N: Road, S: Block B, E: Park, W: Block C');
+s('s_price','8500000');s('s_adv','500000');s('s_reg',addMonths(today(),3));s('s_w1','Mohan Rao');s('s_w2','Priya Nair');}
+gen(t);}
+function doPrint(t){if(!$('doc_'+t).textContent.trim())gen(t);document.querySelectorAll('section').forEach(s=>s.dataset.h=s.classList.contains('hide')?1:'');
+document.querySelectorAll('section').forEach(s=>{if(s.id!==t)s.classList.add('hide')});window.print();
+document.querySelectorAll('section').forEach(s=>{if(s.dataset.h!=='1')s.classList.remove('hide')});}
+async function copyDoc(t){const x=$('doc_'+t).textContent;if(!x.trim())return alert('Create the agreement first.');try{await navigator.clipboard.writeText(x);alert('Copied.');}catch(e){alert('Copy failed. Select the text and copy manually.');}}
+function toAnalyse(t){const x=$('doc_'+t).textContent;if(!x.trim())return alert('Create the agreement first.');$('a_text').value=x;$('a_type').value=t;show('analyse');analyse();}
+
+/* ---------- ANALYSER ---------- */
+const CHK={
+rent:[
+['Parties named','Owner and tenant names and addresses',/\b(landlord|owner|lessor)\b[\s\S]*\b(tenant|lessee|licensee)\b/i,8],
+['Property description','Full address, type, area',/\b(property|premises|flat|house|apartment|shop)\b[\s\S]{0,200}\b(situated|at|address|bearing)\b/i,8],
+['Rent amount and due date','How much and by when',/\b(rent)\b[\s\S]{0,200}(₹|rs\.?|inr|rupees)[\s\S]{0,300}\b(due|before|on or before|each month|per month|monthly)/i,10],
+['Security deposit and refund','Amount and refund timeline',/\b(security deposit|deposit)\b[\s\S]{0,300}\b(refund|return)/i,10],
+['Term / duration','Start and end dates',/\b(term|period|months|from)\b[\s\S]{0,80}\b(to|until|ending|expir)/i,8],
+['Lock-in period','Protects both sides from sudden exit',/lock[\s-]?in/i,6],
+['Notice period','For ending the tenancy',/\bnotice\b/i,8],
+['Rent increase','Yearly escalation',/\b(increase|escalation|enhance|hike)\b/i,6],
+['Maintenance and repairs','Who pays for what',/\b(maintenance|repair)/i,6],
+['Utilities / bills','Electricity, water',/\b(electricity|water|utilit|bills)/i,5],
+['Permitted use','Residential / commercial',/\b(residential|commercial|purpose)\b/i,4],
+['Subletting restriction','',/\bsub[\s-]?let|assign/i,4],
+['Handover on vacating','Condition and possession',/\b(vacant|vacat|hand(ing)? over|handover)\b/i,6],
+['Default / termination','What happens on breach',/\b(default|breach|terminat)/i,6],
+['Dispute resolution / jurisdiction','Court or arbitration',/\b(jurisdiction|arbitrat|court)/i,6],
+['Witnesses and signatures','',/\bwitness/i,4],
+['Stamp paper / registration','Needed for legal proof',/\b(stamp|registered|registration|notar)/i,5]],
+sale:[
+['Parties named','Seller and buyer',/\b(seller|vendor)\b[\s\S]*\b(buyer|purchaser|vendee)\b/i,8],
+['Property description','Address, survey/khata, area',/\b(survey|khata|flat no|plot no|sq\.?\s?ft|square feet|measuring)\b/i,10],
+['Sale price','Total consideration',/\b(sale price|consideration|total price|sale consideration)\b[\s\S]{0,200}(₹|rs\.?|inr|rupees)/i,10],
+['Advance and balance payment','Schedule of payments',/\b(advance|earnest|token)\b/i,8],
+['Clear title declaration','No encumbrance or litigation',/\b(encumbrance|marketable title|clear title|free from)/i,12],
+['Documents to be handed over','Title deeds, tax receipts, EC',/\b(title deed|original documents|encumbrance certificate|mother deed|tax receipt)/i,6],
+['Registration date','Deadline for sale deed',/\b(sale deed|registration)\b[\s\S]{0,200}\b(on or before|within|date)/i,10],
+['Possession','When and how',/\bpossession\b/i,8],
+['Stamp duty and charges','Who pays',/\b(stamp duty|registration (charges|fee))/i,6],
+['Default by seller','Remedy for buyer',/\b(default|fails? to|breach)\b[\s\S]{0,200}\b(seller|vendor)\b|\b(seller|vendor)\b[\s\S]{0,200}\b(default|fails? to|breach)\b/i,8],
+['Default by buyer','Forfeiture limits',/\b(default|fails? to|breach)\b[\s\S]{0,200}\b(buyer|purchaser)\b|\b(buyer|purchaser)\b[\s\S]{0,200}\b(default|fails? to|breach)\b/i,6],
+['Time of essence / extension','',/time is of the essence|extension|extend/i,3],
+['Tax (TDS / capital gains)','1% TDS under 194-IA over ₹50 lakh',/\b(tds|tax deducted|capital gains)/i,5],
+['Loan / mortgage clause','Lender and existing mortgage',/\b(loan|mortgage|bank)/i,3],
+['Dispute resolution / jurisdiction','',/\b(jurisdiction|arbitrat|court)/i,5],
+['Witnesses and signatures','',/\bwitness/i,4]]};
+
+function nums(s){return Number(String(s).replace(/,/g,''));}
+function grab(re,t){const m=t.match(re);return m?m[1]:null;}
+function analyse(){
+const t=$('a_text').value;if(t.trim().length<80){$('a_out').innerHTML='<p class="note">Please paste the agreement text first (at least a few lines).</p>';return;}
+let type=$('a_type').value;if(type==='auto'){const r=(t.match(/\b(tenant|landlord|lessee|rent|licen[cs]e)\b/gi)||[]).length,s=(t.match(/\b(seller|buyer|vendor|purchaser|sale deed|agreement to sell)\b/gi)||[]).length;type=r>=s?'rent':'sale';}
+const side=$('a_side').value;
+const found=[],missing=[];let got=0,tot=0;
+CHK[type].forEach(([n,d,re,w])=>{tot+=w;if(re.test(t)){got+=w;found.push([n,d]);}else missing.push([n,d,w]);});
+const flags=[];const F=(lvl,title,why)=>flags.push([lvl,title,why]);
+const low=t.toLowerCase();
+const rent=nums(grab(/(?:monthly\s+)?rent[^₹\d]{0,60}(?:₹|rs\.?|inr)\s*([\d,]+)/i,t)||0);
+const dep=nums(grab(/(?:security\s+)?deposit[^₹\d]{0,60}(?:₹|rs\.?|inr)\s*([\d,]+)/i,t)||0);
+const termM=grab(/(\d+)\s*\(?\d*\)?\s*months?\s+(?:from|commenc)/i,t)||grab(/(?:term|period)[^.]{0,40}?(\d+)\s*months/i,t);
+const lock=grab(/(\d+)\s*months?[^.]{0,30}lock|lock[\s-]?in[^.]{0,60}?(\d+)\s*months?/i,t);
+const noticeM=grab(/(\d+)\s*(?:month|months)[^.]{0,20}notice|notice[^.]{0,40}?(\d+)\s*(?:month|months)/i,t);
+const price=nums(grab(/(?:sale\s+price|consideration|total\s+price)[^₹\d]{0,60}(?:₹|rs\.?|inr)\s*([\d,]+)/i,t)||0);
+const adv=nums(grab(/(?:advance|earnest|token)[^₹\d]{0,60}(?:₹|rs\.?|inr)\s*([\d,]+)/i,t)||0);
+const esc=grab(/(\d+(?:\.\d+)?)\s*%[^.]{0,60}(?:increase|escalat|enhanc|hike)|(?:increase|escalat|enhanc|hike)[^.]{0,60}?(\d+(?:\.\d+)?)\s*%/i,t);
+if(type==='rent'){
+ if(rent&&dep){const m=dep/rent;if(m>6)F('bad','Very high deposit','Deposit is about '+m.toFixed(1)+' months of rent. Local custom varies by city, so compare with what is normal in your area. Make sure the refund is time-bound.');else if(m>3&&side!=='owner')F('warn','Deposit above 3 months rent','About '+m.toFixed(1)+' months. Check it is refundable with a date.');}
+ if(termM&&Number(termM)>11)F('warn','Term over 11 months','Agreements longer than 11 months need compulsory registration, with higher stamp duty. Unregistered ones are not admissible as proof of the lease.');
+ if(termM&&Number(termM)<=11&&!/regist/i.test(t))F('ok','Term is 11 months or less','Registration is optional, but a notarised agreement on stamp paper is still advisable.');
+ if(esc&&Number(esc)>10)F('warn','Yearly increase above 10%','Check state rent control rules and whether this is fair.');
+ if(/forfeit/.test(low)&&/deposit/.test(low))F('warn','Deposit forfeiture clause','Forfeiting the deposit can be unfair if loss is small. Prefer deduction of proven dues only.');
+ if(/(without|no)\s+(any\s+)?notice/.test(low))F(side==='other'?'bad':'warn','Action without notice','A clause lets one side act without notice (e.g. evict or enter). Insist on written notice with a cure period.');
+ if(/(sole|absolute)\s+discretion/.test(low))F('warn','"Sole discretion" wording','One party can decide alone. Define objective grounds instead.');
+ if(/(any time|at any time|anytime)[^.]{0,60}(terminate|vacate|evict)/.test(low))F('bad','One-sided termination','Termination "at any time" with no notice or lock-in protection is risky for the other party.');
+ if(lock&&noticeM&&Number(noticeM)>3)F('warn','Long notice period','Notice of over 3 months is heavy for most tenants.');
+ if(!/(refund|return)[^.]{0,80}\d+\s*(days|day)/i.test(t)&&/deposit/.test(low))F('warn','No refund timeline for deposit','State when the deposit is returned (for example within 30 days of vacating).');
+ if(!/police verification/.test(low)&&side!=='other')F('warn','No police verification clause','Many cities require tenant verification. Owners are safer with this clause.');
+ if(/interest/.test(low)===false&&dep)F('ok','Deposit is silent on interest','Fine if intended. Add "interest-free" so there is no later dispute.');
+}else{
+ if(price&&adv){const p=adv/price*100;if(p>20)F('bad','Advance is '+p.toFixed(0)+'% of price','A large advance before title checks is risky for the buyer. Usually 5 to 10% is paid at the agreement stage.');else if(p<2&&side==='owner')F('warn','Advance is very small','Only '+p.toFixed(1)+'% of price. The seller has little protection if the buyer backs out.');}
+ if(price&&adv&&adv>=price)F('bad','Advance equals full price','Payment in full before registration leaves the buyer without ownership.');
+ if(!/encumbrance|mortgage|litigation/.test(low))F('bad','No title or encumbrance statement','The agreement should say the property is free from loans, disputes and claims. Get an Encumbrance Certificate for 30 years.');
+ if(/forfeit/.test(low)&&!/%|percent/.test(low))F('warn','Open-ended forfeiture','Forfeiture of the whole advance with no cap may be unenforceable. Courts allow only reasonable compensation (Section 74, Contract Act).');
+ if(/power of attorney|\bgpa\b|\bsa\/gpa\b/.test(low))F('bad','Power of attorney sale','Sale by GPA/SA does not transfer ownership (Supreme Court, Suraj Lamp v. State of Haryana, 2011). Insist on a registered sale deed.');
+ if(!/registered sale deed|sale deed/.test(low))F('warn','No sale deed commitment','The agreement should commit to execute and register the sale deed by a date.');
+ if(/(possession)[^.]{0,80}(before|prior to)\s+(registration|sale deed|full payment)/.test(low))F('warn','Possession before registration','Possession before the sale deed does not give ownership and can complicate loans and disputes.');
+ if(price>5000000&&!/tds|tax deducted|deducted at source|194\s?-?\s?ia/.test(low))F('warn','No TDS clause','Buyers deduct 1% TDS when the price is over ₹50 lakh (Section 194-IA). Mention it.');
+ if(/(sole|absolute)\s+discretion/.test(low))F('warn','"Sole discretion" wording','One party can decide alone. Define objective grounds instead.');
+ if(!/(rera|registered project)/.test(low)&&/(under construction|builder|developer|apartment|flat)/.test(low))F('warn','RERA registration not mentioned','For projects, quote the RERA registration number and check it on the state RERA site.');
+}
+if(/\bblank\b|_{5,}/.test(t.split('\n').filter(l=>!/signature|^\s*(owner|tenant|seller|buyer|witnesses)\b|^\s*_+\s/i.test(l)).join('\n')))F('warn','Blanks left in the text','There are unfilled blanks or underscores. Complete all fields before signing.');
+if(!/\d{1,2}[\/\-.\s](\d{1,2}|[a-z]{3,9})[\/\-.\s]\d{2,4}|\b(january|february|march|april|may|june|july|august|september|october|november|december)\b/i.test(t))F('warn','No dates found','Add the agreement date and key dates.');
+const score=Math.round(got/tot*100);
+const grade=score>=85?['Strong','ok']:score>=65?['Fair','warn']:['Weak','bad'];
+const key=[];const K=(a,b)=>{if(b)key.push([a,b])};
+K('Type detected',type==='rent'?'Rent / Leave & Licence':'Sale / Agreement to Sell');
+if(type==='rent'){K('Monthly rent',rent?inr(rent):'');K('Security deposit',dep?inr(dep)+(rent?' ('+(dep/rent).toFixed(1)+' months)':''):'');K('Term',termM?termM+' months':'');K('Lock-in',lock?(lock||'')+' months':'');K('Notice',noticeM?noticeM+' months':'');K('Yearly increase',esc?esc+'%':'');}
+else{K('Sale price',price?inr(price)+' ('+words(price)+')':'');K('Advance',adv?inr(adv):'');K('Balance',price&&adv?inr(price-adv):'');}
+let h='<div style="display:flex;gap:14px;align-items:center"><div class="score" style="color:var(--'+grade[1]+')">'+score+'<small style="font-size:16px">/100</small></div><div><span class="pill '+grade[1]+'">'+grade[0]+' coverage</span><div class="note" style="margin:2px 0 0">'+found.length+' of '+CHK[type].length+' standard clauses found</div></div></div>';
+if(key.length)h+='<h3>Key terms found</h3><table>'+key.map(k=>'<tr><td>'+k[0]+'</td><td>'+esc2(k[1])+'</td></tr>').join('')+'</table>';
+const order={bad:0,warn:1,ok:2};flags.sort((a,b)=>order[a[0]]-order[b[0]]);
+h+='<h3>Risks and observations ('+flags.length+')</h3>'+(flags.length?flags.map(f=>'<div class="item '+f[0]+'"><b>'+esc2(f[1])+'</b><span>'+esc2(f[2])+'</span></div>').join(''):'<p class="note">No risky patterns spotted.</p>');
+h+='<h3>Missing clauses ('+missing.length+')</h3>'+(missing.length?missing.sort((a,b)=>b[2]-a[2]).map(m=>'<div class="item '+(m[2]>=8?'bad':'warn')+'"><b>'+esc2(m[0])+'</b><span>'+esc2(m[1]||'Commonly included in this type of agreement.')+'</span></div>').join(''):'<p class="note">All standard clauses are present.</p>');
+h+='<h3>Clauses found</h3><div class="note">'+found.map(f=>esc2(f[0])).join(' · ')+'</div>';
+h+='<div class="disc">Automated keyword check. It cannot judge title, facts or local law. A lawyer should review before you sign.</div>';
+$('a_out').innerHTML=h;}
+function esc2(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+$('a_file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('a_text').value=r.result;};r.readAsText(f);});
+
+function show(t){['rent','sale','analyse'].forEach(x=>$(x).classList.toggle('hide',x!==t));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+$('r_date').value=today();$('s_date').value=today();$('r_start').value=today();
+</script>
+</body>
+</html>
